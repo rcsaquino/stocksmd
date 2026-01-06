@@ -4,7 +4,7 @@
  */
 
 import { getState, subscribe, refreshPrices, getEnrichedHoldings } from '../state.js';
-import { formatCurrency, formatPercent, getGainClass } from '../utils.js';
+import { formatCurrency, formatPercent, getGainClass, escapeHtml } from '../utils.js';
 import { navigate } from '../app.js';
 
 export async function renderDashboard() {
@@ -182,9 +182,9 @@ function renderHoldingsList(holdings, displayCurrency) {
 
         return `
             <div class="card stock-card card-clickable" data-stock-id="${stock.id}">
-                <div class="stock-icon">${stock.symbol.substring(0, 2)}</div>
+                <div class="stock-icon">${escapeHtml(stock.symbol.substring(0, 2))}</div>
                 <div class="stock-info">
-                    <div class="stock-symbol">${stock.symbol}</div>
+                    <div class="stock-symbol">${escapeHtml(stock.symbol)}</div>
                     <div class="stock-name">${holding.shares} ${holding.shares === 1 ? 'share' : 'shares'}</div>
                 </div>
                 <div class="stock-values">

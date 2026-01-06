@@ -242,6 +242,9 @@ export async function saveStock(stock) {
         name: stock.name,
         currency: stock.currency || 'USD',
         exchange: stock.exchange || '',
+        timezone: stock.timezone || 'UTC',
+        marketOpen: stock.marketOpen || '09:30',
+        marketClose: stock.marketClose || '16:00',
         createdAt: stock.createdAt || new Date().toISOString()
     };
     await put(STORES.STOCKS, data);
@@ -377,7 +380,7 @@ export async function getAllCachedPrices() {
 
 // ============ Forex Rates ============
 
-const FOREX_CACHE_TTL = 60 * 60 * 1000; // 1 hour
+const FOREX_CACHE_TTL = 24 * 60 * 60 * 1000; // 24 hours
 
 export async function getCachedForexRate(from, to, ignoreTTL = false) {
     const pair = `${from.toUpperCase()}_${to.toUpperCase()}`;

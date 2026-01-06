@@ -4,7 +4,7 @@
  */
 
 import { getState, removeTransaction, updateTransaction, getStockById } from '../state.js';
-import { formatCurrency, formatDate, formatNumber } from '../utils.js';
+import { formatCurrency, formatDate, formatNumber, escapeHtml } from '../utils.js';
 import { showToast, showModal, hideModal, navigate } from '../app.js';
 import { showCashModal } from './cash.js';
 
@@ -93,7 +93,7 @@ function renderStockCard(tx) {
                 </div>
                 <div class="list-content">
                     <div class="list-title">
-                        ${stock.symbol} Split ${tx.ratio || '?'}:1
+                        ${escapeHtml(stock.symbol)} Split ${escapeHtml(tx.ratio || '?').toString()}:1
                         <span class="badge ml-2" style="font-size: 0.65rem; padding: 2px 6px; background: var(--color-bg-tertiary);">SPLIT</span>
                     </div>
                     <div class="list-subtitle">Stock Adjustment</div>
@@ -120,7 +120,7 @@ function renderStockCard(tx) {
             </div>
             <div class="list-content">
                 <div class="list-title">
-                    ${isBuy ? 'Bought' : 'Sold'} ${stock.symbol}
+                    ${isBuy ? 'Bought' : 'Sold'} ${escapeHtml(stock.symbol)}
                     <span class="badge ml-2" style="font-size: 0.65rem; padding: 2px 6px; background: var(--color-bg-tertiary);">TRADE</span>
                 </div>
                 <div class="list-subtitle">
@@ -150,11 +150,11 @@ function renderCashCard(tx) {
             <div class="list-content">
                 <div class="list-title">
                     ${type.charAt(0) + type.slice(1).toLowerCase()} 
-                    ${tx.toCurrency}
+                    ${escapeHtml(tx.toCurrency)}
                     <span class="badge ml-2" style="font-size: 0.65rem; padding: 2px 6px; background: var(--color-bg-tertiary);">CASH</span>
                 </div>
                 <div class="list-subtitle">
-                    ${tx.notes || (tx.fromCurrency !== tx.toCurrency ? `From ${tx.fromCurrency}` : 'Manual entry')}
+                    ${tx.notes ? escapeHtml(tx.notes) : (tx.fromCurrency !== tx.toCurrency ? `From ${escapeHtml(tx.fromCurrency)}` : 'Manual entry')}
                 </div>
             </div>
             <div class="list-value">
@@ -181,7 +181,7 @@ export function showEditTransactionModal(transaction) {
             </button>
         </div>
         
-        <p class="text-muted mb-4">${stock.symbol} - ${stock.name}</p>
+        <p class="text-muted mb-4">${escapeHtml(stock.symbol)} - ${escapeHtml(stock.name)}</p>
         
         <form id="editTransactionForm">
             <input type="hidden" name="id" value="${transaction.id}">

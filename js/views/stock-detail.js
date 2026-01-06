@@ -14,7 +14,7 @@ import {
     getState,
     subscribe
 } from '../state.js';
-import { formatCurrency, formatPercent, formatNumber, formatDate, getGainClass, getTodayDate } from '../utils.js';
+import { formatCurrency, formatPercent, formatNumber, formatDate, getGainClass, getTodayDate, escapeHtml } from '../utils.js';
 import { navigate, showToast, showModal, hideModal } from '../app.js';
 import { showEditTransactionModal } from './transactions.js';
 
@@ -46,10 +46,10 @@ export async function renderStockDetail(params) {
         <!-- Stock Header -->
         <div class="stock-header text-center mb-4">
             <div class="stock-icon" style="width: 64px; height: 64px; font-size: 1.5rem; margin: 0 auto 1rem;">
-                ${stock.symbol.substring(0, 2)}
+                ${escapeHtml(stock.symbol.substring(0, 2))}
             </div>
-            <h2 style="font-size: var(--font-size-xl); margin-bottom: 0.25rem;">${stock.symbol}</h2>
-            <p class="text-muted">${stock.name}</p>
+            <h2 style="font-size: var(--font-size-xl); margin-bottom: 0.25rem;">${escapeHtml(stock.symbol)}</h2>
+            <p class="text-muted">${escapeHtml(stock.name)}</p>
             <p class="text-muted" style="font-size: 0.75rem;">
                 ${stock.exchange || 'Unknown Exchange'} • ${stock.currency}
             </p>
@@ -125,7 +125,7 @@ function renderTransactionsList(transactions, stock) {
                         S
                     </div>
                     <div class="list-content">
-                        <div class="list-title">Stock Split ${tx.ratio}:1</div>
+                        <div class="list-title">Stock Split ${escapeHtml(tx.ratio.toString())}:1</div>
                         <div class="list-subtitle">Adjustment</div>
                     </div>
                     <div class="list-value text-muted">
@@ -296,7 +296,7 @@ function showTransactionModal(stock, type) {
             </div>
             
             <button type="submit" class="btn ${type === 'BUY' ? 'btn-success' : 'btn-danger'} btn-block btn-lg">
-                ${type === 'BUY' ? 'Buy' : 'Sell'} ${stock.symbol}
+                ${type === 'BUY' ? 'Buy' : 'Sell'} ${escapeHtml(stock.symbol)}
             </button>
         </form>
     `;

@@ -5,7 +5,7 @@
 
 import { searchSymbols, getQuote } from '../api.js';
 import { addStock, addTransaction, getStockBySymbol, getState } from '../state.js';
-import { debounce, formatCurrency, getTodayDate } from '../utils.js';
+import { debounce, formatCurrency, getTodayDate, escapeHtml } from '../utils.js';
 import { showToast, navigate, showModal, hideModal } from '../app.js';
 
 let searchResults = [];
@@ -71,9 +71,9 @@ function addToRecents(stock) {
 
 function renderRecentsList(recents) {
     return recents.map(stock => `
-        <button class="btn btn-secondary quick-add-btn" data-symbol="${stock.symbol}" data-name="${stock.name}" data-currency="${stock.currency || 'USD'}">
-            <span class="stock-icon" style="width: 32px; height: 32px; font-size: 0.75rem;">${stock.symbol.substring(0, 2)}</span>
-            <span>${stock.symbol}</span>
+        <button class="btn btn-secondary quick-add-btn" data-symbol="${escapeHtml(stock.symbol)}" data-name="${escapeHtml(stock.name)}" data-currency="${escapeHtml(stock.currency || 'USD')}">
+            <span class="stock-icon" style="width: 32px; height: 32px; font-size: 0.75rem;">${escapeHtml(stock.symbol.substring(0, 2))}</span>
+            <span>${escapeHtml(stock.symbol)}</span>
         </button>
     `).join('');
 }
@@ -104,13 +104,13 @@ function renderSearchResults(results) {
     return results.map((result, index) => `
         <div class="list-item list-item-clickable" data-index="${index}">
             <div class="list-icon">
-                <span style="font-weight: 600; font-size: 0.75rem;">${result.symbol.substring(0, 2)}</span>
+                <span style="font-weight: 600; font-size: 0.75rem;">${escapeHtml(result.symbol.substring(0, 2))}</span>
             </div>
             <div class="list-content">
-                <div class="list-title">${result.symbol}</div>
-                <div class="list-subtitle">${result.name}</div>
+                <div class="list-title">${escapeHtml(result.symbol)}</div>
+                <div class="list-subtitle">${escapeHtml(result.name)}</div>
             </div>
-            <div class="badge">${result.currency}</div>
+            <div class="badge">${escapeHtml(result.currency)}</div>
         </div>
     `).join('');
 }
@@ -121,7 +121,7 @@ async function showAddTransactionModal(stock) {
 
     const content = `
         <div class="modal-header">
-            <h2 class="modal-title">Add ${stock.symbol}</h2>
+            <h2 class="modal-title">Add ${escapeHtml(stock.symbol)}</h2>
             <button class="btn-icon" onclick="closeModal(null)">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <line x1="18" y1="6" x2="6" y2="18"/>
@@ -130,7 +130,7 @@ async function showAddTransactionModal(stock) {
             </button>
         </div>
         
-        <p class="text-muted mb-4">${stock.name}</p>
+        <p class="text-muted mb-4">${escapeHtml(stock.name)}</p>
         
         <form id="addTransactionForm">
             <div class="form-group">
@@ -246,7 +246,10 @@ async function showAddTransactionModal(stock) {
                         symbol: stock.symbol,
                         name: stock.name,
                         currency: stock.currency,
-                        exchange: stock.exchange || stock.region
+                        exchange: stock.exchange || stock.region,
+                        timezone: stock.timezone,
+                        marketOpen: stock.marketOpen,
+                        marketClose: stock.marketClose
                     });
                 }
 
@@ -294,7 +297,7 @@ document.addEventListener('viewRendered', (e) => {
 
     // Debounced search
     const doSearch = debounce(async (query) => {
-        if (query.length < 1) {
+        if (query.length < 2) {
             searchResultsEl.classList.add('hidden');
             return;
         }
@@ -308,7 +311,7 @@ document.addEventListener('viewRendered', (e) => {
         } catch (error) {
             searchResultsEl.innerHTML = '<div class="list-item text-muted">Search failed. Try again.</div>';
         }
-    }, 300);
+    }, 500);
 
     searchInput.addEventListener('input', (e) => {
         doSearch(e.target.value.trim());

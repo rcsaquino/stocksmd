@@ -5,7 +5,7 @@
 
 import * as db from './db.js';
 import { getQuote, getForexRate, getMultipleQuotes } from './api.js';
-import { calculateHoldings, calculatePortfolioMetrics } from './utils.js';
+import { calculateHoldings, calculatePortfolioMetrics, escapeHtml } from './utils.js';
 
 // State container
 const state = {
@@ -88,25 +88,67 @@ export async function importData(data) {
     try {
         await db.clearAllStores();
 
-        // Save settings
+        // 1. Sanitize and validate settings
         if (data.settings) {
-            await db.saveSettings(data.settings);
+            const sanitizedSettings = {
+                id: 'app-settings',
+                displayCurrency: (data.settings.displayCurrency || 'USD').substring(0, 3).toUpperCase(),
+                theme: ['auto', 'dark', 'light'].includes(data.settings.theme) ? data.settings.theme : 'auto',
+                apiKey: (data.settings.apiKey || '').substring(0, 100)
+            };
+            await db.saveSettings(sanitizedSettings);
         }
 
-        // Save stocks
-        for (const stock of data.stocks) {
-            await db.saveStock(stock);
+        // 2. Sanitize and validate stocks
+        if (Array.isArray(data.stocks)) {
+            for (const stock of data.stocks) {
+                if (!stock.symbol || !stock.name) continue;
+                await db.saveStock({
+                    id: stock.id,
+                    symbol: stock.symbol.substring(0, 20).toUpperCase(),
+                    name: stock.name.substring(0, 100),
+                    currency: (stock.currency || 'USD').substring(0, 3).toUpperCase(),
+                    exchange: (stock.exchange || '').substring(0, 50),
+                    createdAt: stock.createdAt
+                });
+            }
         }
 
-        // Save transactions
-        for (const tx of data.transactions) {
-            await db.saveTransaction(tx);
+        // 3. Sanitize and validate transactions
+        if (Array.isArray(data.transactions)) {
+            for (const tx of data.transactions) {
+                if (!tx.stockId || !tx.type) continue;
+                await db.saveTransaction({
+                    id: tx.id,
+                    stockId: tx.stockId,
+                    type: tx.type,
+                    shares: parseFloat(tx.shares),
+                    pricePerShare: parseFloat(tx.pricePerShare),
+                    ratio: tx.ratio ? parseFloat(tx.ratio) : undefined,
+                    fees: parseFloat(tx.fees) || 0,
+                    date: tx.date,
+                    notes: (tx.notes || '').substring(0, 500),
+                    createdAt: tx.createdAt
+                });
+            }
         }
 
-        // Save cash transactions
-        if (data.cashTransactions) {
+        // 4. Sanitize and validate cash transactions
+        if (Array.isArray(data.cashTransactions)) {
             for (const tx of data.cashTransactions) {
-                await db.saveCashTransaction(tx);
+                if (!tx.toCurrency || !tx.type) continue;
+                await db.saveCashTransaction({
+                    id: tx.id,
+                    fromCurrency: (tx.fromCurrency || tx.toCurrency).substring(0, 3).toUpperCase(),
+                    fromAmount: parseFloat(tx.fromAmount) || 0,
+                    toCurrency: tx.toCurrency.substring(0, 3).toUpperCase(),
+                    toAmount: parseFloat(tx.toAmount) || 0,
+                    fees: parseFloat(tx.fees) || 0,
+                    type: tx.type,
+                    date: tx.date,
+                    notes: (tx.notes || '').substring(0, 500),
+                    createdAt: tx.createdAt
+                });
             }
         }
 

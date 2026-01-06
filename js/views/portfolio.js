@@ -4,7 +4,7 @@
  */
 
 import { getState, getEnrichedHoldings, subscribe } from '../state.js';
-import { formatCurrency, formatPercent, getGainClass, formatNumber } from '../utils.js';
+import { formatCurrency, formatPercent, getGainClass, formatNumber, escapeHtml } from '../utils.js';
 import { navigate } from '../app.js';
 
 export async function renderPortfolio() {
@@ -57,10 +57,10 @@ function renderHoldingItem({ stock, holding, priceData, currentValue, gain, gain
         <div class="stock-item-row card-clickable" data-stock-id="${stock.id}">
             <div class="row-header">
                 <div class="flex items-center gap-3">
-                    <div class="stock-logo-sm">${stock.symbol.substring(0, 2)}</div>
+                    <div class="stock-logo-sm">${escapeHtml(stock.symbol.substring(0, 2))}</div>
                     <div>
-                        <div class="stock-symbol-bold">${stock.symbol}</div>
-                        <div class="stock-name-sm">${stock.name}</div>
+                        <div class="stock-symbol-bold">${escapeHtml(stock.symbol)}</div>
+                        <div class="stock-name-sm">${escapeHtml(stock.name)}</div>
                     </div>
                 </div>
                 <div class="text-right">

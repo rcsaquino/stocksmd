@@ -5,7 +5,7 @@
 
 import { getState, addCashTransaction, updateCashTransaction, removeCashTransaction } from '../state.js';
 import { CURRENCIES } from '../api.js';
-import { formatCurrency, formatNumber, formatDate, getTodayDate } from '../utils.js';
+import { formatCurrency, formatNumber, formatDate, getTodayDate, escapeHtml } from '../utils.js';
 import { showToast, showModal, hideModal, navigate } from '../app.js';
 
 export async function renderCash() {
@@ -116,11 +116,11 @@ function renderCashTransactionsList(transactions) {
                 <div class="list-content">
                     <div class="list-title">
                         ${isOutflow ? '-' : '+'}${formatCurrency(tx.toAmount, tx.toCurrency)}
-                        <span class="badge ml-2" style="font-size: 0.65rem; padding: 2px 6px;">${type}</span>
+                        <span class="badge ml-2" style="font-size: 0.65rem; padding: 2px 6px;">${escapeHtml(type)}</span>
                     </div>
                     <div class="list-subtitle">
                         ${tx.fromCurrency !== tx.toCurrency ? `From ${formatCurrency(tx.fromAmount, tx.fromCurrency)}` : ''}
-                        ${tx.notes ? ` • ${tx.notes}` : ''}
+                        ${tx.notes ? ` • ${escapeHtml(tx.notes)}` : ''}
                     </div>
                 </div>
                 <div class="list-value text-muted">

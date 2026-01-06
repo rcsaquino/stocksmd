@@ -3,7 +3,7 @@
  * Handles all external API calls with rate limiting and caching
  */
 
-import { getCachedPrice, setCachedPrice, getCachedForexRate, setCachedForexRate, getSettings } from './db.js';
+import { getCachedPrice, setCachedPrice, getCachedForexRate, setCachedForexRate, getSettings, getStockBySymbol } from './db.js';
 
 const BASE_URL = 'https://www.alphavantage.co/query';
 
@@ -133,6 +133,39 @@ export async function searchSymbols(keywords) {
 }
 
 /**
+ * Check if a market is currently open
+ * @param {string} timezone 
+ * @param {string} openTime - HH:MM
+ * @param {string} closeTime - HH:MM
+ * @returns {boolean}
+ */
+export function isMarketOpen(timezone = 'America/New_York', openTime = '09:30', closeTime = '16:00') {
+    try {
+        const now = new Date();
+        const localTimeStr = now.toLocaleString('en-US', { timeZone: timezone });
+        const localDate = new Date(localTimeStr);
+
+        const day = localDate.getDay();
+        if (day === 0 || day === 6) return false; // Weekend
+
+        const hours = localDate.getHours();
+        const minutes = localDate.getMinutes();
+        const currentTime = hours * 60 + minutes;
+
+        const [openH, openM] = openTime.split(':').map(Number);
+        const [closeH, closeM] = closeTime.split(':').map(Number);
+
+        const openTotal = openH * 60 + openM;
+        const closeTotal = closeH * 60 + closeM;
+
+        return currentTime >= openTotal && currentTime <= closeTotal;
+    } catch (e) {
+        // Fallback to true if timezone is invalid or something fails
+        return true;
+    }
+}
+
+/**
  * Get the current quote for a symbol
  * @param {string} symbol 
  * @param {boolean} useCache 
@@ -142,17 +175,30 @@ export async function getQuote(symbol, useCache = true, ignoreTTL = false) {
     symbol = symbol.toUpperCase();
 
     // Check cache first
-    if (useCache) {
-        const cached = await getCachedPrice(symbol, ignoreTTL);
-        if (cached) {
-            return {
-                price: cached.price,
-                change: cached.change,
-                changePercent: cached.changePercent,
-                previousClose: cached.previousClose,
-                fromCache: true
-            };
+    const cached = await getCachedPrice(symbol, ignoreTTL);
+
+    if (useCache && cached) {
+        // Market awareness: If market is closed, don't refresh even if TTL expired
+        // because the price won't have changed anyway.
+        const stock = await getStockBySymbol(symbol);
+        if (stock) {
+            const open = isMarketOpen(stock.timezone, stock.marketOpen, stock.marketClose);
+            if (!open) {
+                return {
+                    ...cached,
+                    fromCache: true,
+                    marketClosed: true
+                };
+            }
         }
+
+        return {
+            price: cached.price,
+            change: cached.change,
+            changePercent: cached.changePercent,
+            previousClose: cached.previousClose,
+            fromCache: true
+        };
     }
 
     try {

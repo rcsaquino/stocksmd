@@ -113,13 +113,13 @@ export async function renderSettings() {
             <div class="settings-item">
                 <div class="settings-item-content">
                     <div class="settings-item-title">StocksMD</div>
-                    <div class="settings-item-subtitle">Version 1.0.0</div>
+                    <div class="settings-item-subtitle">Version 1.0.1</div>
                 </div>
             </div>
         </div>
         
         <p class="text-center text-muted mt-4" style="font-size: 0.75rem;">
-            Built with ❤️ using vanilla JavaScript
+            By rcsaquino
         </p>
     `;
 }
