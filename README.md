@@ -1,6 +1,6 @@
 # StocksMD - Portfolio Tracker
 
-StocksMD is a sleek, modern, and privacy-focused stock portfolio tracker designed as a Progressive Web App (PWA). It allows you to track your holdings across multiple currencies, manage cash flows, and visualize your portfolio's performance without a complex backend or data collection.
+StocksMD is a sleek, modern, and privacy-focused stocks portfolio tracker designed as a Progressive Web App (PWA). It allows you to track your holdings across multiple currencies, manage cash flows, and visualize your portfolio's performance without a complex backend or data collection.
 
 ![StocksMD App Icon](./icon.png)
 
@@ -17,7 +17,7 @@ StocksMD is a sleek, modern, and privacy-focused stock portfolio tracker designe
 
 ## 🚀 Getting Started
 
-StocksMD is build with vanilla web technologies and requires no build step.
+StocksMD is built with vanilla web technologies and requires no build step.
 
 ### Local Development
 
